@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { effectiveStatus } from "@/lib/status";
-import type { SubscriptionStatus } from "@/lib/types";
+import { canTransition, effectiveStatus } from "@/lib/status";
+import { SUBSCRIPTION_STATUSES, type SubscriptionStatus } from "@/lib/types";
 
 const NOW = new Date("2026-03-15T12:00:00Z");
 
@@ -40,5 +40,36 @@ describe("effectiveStatus", () => {
 
   it("BR-4: expired is terminal", () => {
     expect(effectiveStatus(sub("expired", true, null), NOW)).toBe("expired");
+  });
+});
+
+// BR-4: trial → active | cancelled; active ↔ paused; active → cancelled → expired.
+const ALLOWED: ReadonlyArray<readonly [SubscriptionStatus, SubscriptionStatus]> = [
+  ["trial", "active"],
+  ["trial", "cancelled"],
+  ["active", "paused"],
+  ["paused", "active"],
+  ["active", "cancelled"],
+  ["cancelled", "expired"],
+];
+
+describe("canTransition", () => {
+  it("AC-9.1 / BR-4: every listed transition is allowed", () => {
+    for (const [from, to] of ALLOWED) {
+      expect(canTransition(from, to), `${from} → ${to}`).toBe(true);
+    }
+  });
+
+  it("AC-9.2 / BR-4: every other transition is rejected, and nothing leaves expired", () => {
+    const allowed = new Set(ALLOWED.map(([from, to]) => `${from}>${to}`));
+    for (const from of SUBSCRIPTION_STATUSES) {
+      for (const to of SUBSCRIPTION_STATUSES) {
+        if (allowed.has(`${from}>${to}`)) continue;
+        expect(canTransition(from, to), `${from} → ${to}`).toBe(false);
+      }
+    }
+    for (const to of SUBSCRIPTION_STATUSES) {
+      expect(canTransition("expired", to), `expired → ${to}`).toBe(false);
+    }
   });
 });

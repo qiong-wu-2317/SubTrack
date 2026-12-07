@@ -31,7 +31,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
   return (
     <main className="mx-auto max-w-5xl p-6 sm:p-8">
-      <h1 className="text-2xl font-semibold">SubTrack</h1>
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-2xl font-semibold">SubTrack</h1>
+        <Link href="/subscriptions" className="text-sm text-neutral-500 hover:underline">
+          Manage subscriptions →
+        </Link>
+      </div>
       <p className="mt-1 text-sm text-neutral-500">
         Active subscriptions only. Each currency is totalled separately.
       </p>

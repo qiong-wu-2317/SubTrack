@@ -6,9 +6,11 @@ import {
   FEE_KINDS,
   SUBSCRIPTION_STATUSES,
   type Fee,
+  type SubscriptionDetail,
   type SubscriptionRecord,
 } from "@/lib/types";
 import { db } from "@/server/repo/db";
+import type { SubscriptionUpdate } from "@/server/schemas";
 
 // ADR-6: the DB stores plain strings. A value outside the domain list is bad data;
 // fail loudly rather than silently miscounting spend.
@@ -45,6 +47,41 @@ function toRecord(row: SubscriptionRow & { fees: FeeRow[] }): SubscriptionRecord
 }
 
 export async function listSubscriptionsWithFees(): Promise<SubscriptionRecord[]> {
-  const rows = await db.subscription.findMany({ include: { fees: true } });
+  // Name order for lists; ties by id so the order is stable.
+  const rows = await db.subscription.findMany({
+    include: { fees: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
   return rows.map(toRecord);
+}
+
+function toDetail(row: SubscriptionRow & { fees: FeeRow[] }): SubscriptionDetail {
+  return {
+    ...toRecord(row),
+    vendor: row.vendor,
+    startDate: row.startDate,
+    nextRenewalDate: row.nextRenewalDate,
+    trialEndDate: row.trialEndDate,
+    paymentMethodId: row.paymentMethodId,
+  };
+}
+
+export async function findSubscriptionById(id: string): Promise<SubscriptionDetail | null> {
+  const row = await db.subscription.findUnique({ where: { id }, include: { fees: true } });
+  return row === null ? null : toDetail(row);
+}
+
+export async function updateSubscriptionById(
+  id: string,
+  changes: SubscriptionUpdate,
+): Promise<SubscriptionDetail> {
+  const row = await db.subscription.update({ where: { id }, data: changes, include: { fees: true } });
+  return toDetail(row);
+}
+
+/** Hard delete; the DB foreign key cascades the fees. Returns false when no row matched. */
+export async function deleteSubscriptionById(id: string): Promise<boolean> {
+  // deleteMany reports a count instead of throwing a Prisma error on a missing id.
+  const { count } = await db.subscription.deleteMany({ where: { id } });
+  return count > 0;
 }

@@ -7,10 +7,16 @@ integer cents. Dates are ISO-8601 strings in UTC.
 | Action | Input | Effect |
 |---|---|---|
 | `createSubscription` | `SubscriptionInput` | Insert; compute `nextRenewalDate` if omitted |
-| `updateSubscription` | `id`, partial `SubscriptionInput` | Update; enforce BR-4 status transitions |
-| `deleteSubscription` | `id` | Hard delete (cascades payments and fees) — UI must confirm |
+| `updateSubscription` | `id`, partial `SubscriptionInput` | Update; enforce BR-4 against the status as of now (BR-5). `INVALID_TRANSITION` for a disallowed change or any change to an expired subscription; `NOT_FOUND` for an unknown `id` |
+| `deleteSubscription` | `id` | Hard delete (cascades payments and fees) — UI must confirm. `NOT_FOUND` for an unknown `id` |
 | `logPayment` | `subscriptionId`, `amountCents`, `paidAt` | Insert Payment; advance `nextRenewalDate` one cycle |
 | `addFee` | `subscriptionId`, `kind`, `amountCents`, `recurring` | Insert Fee |
+
+Server Actions return `{ data }` on success or the error body below (`{ error: { code, message, fields? } }`);
+the HTTP status listed for each code applies to REST routes. Dates in `SubscriptionInput` are calendar days
+(`YYYY-MM-DD`) stored as UTC midnight. The edit page uses form adapters (`saveSubscriptionForm`,
+`changeStatusForm`, `deleteSubscriptionForm`) that call the actions above; `deleteSubscriptionForm` also
+requires the `confirm` checkbox.
 
 ## REST routes
 | Method | Path | Returns |
