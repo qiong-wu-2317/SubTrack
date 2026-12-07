@@ -111,4 +111,12 @@ describe("subscription edit page", () => {
     );
     expect(statusButtons.some((tag) => tag.includes('value="paused"'))).toBe(true);
   });
+
+  it("AC-9.6 / US-2: the page offers delete behind its confirmation", async () => {
+    mockedGet.mockResolvedValue(detail());
+
+    const { text } = await renderPage();
+
+    expect(text).toContain("permanently deletes StreamCo and all of its fees");
+  });
 });

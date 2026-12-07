@@ -1,8 +1,10 @@
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   changeStatusForm,
   deleteSubscription,
+  deleteSubscriptionForm,
   saveSubscriptionForm,
   updateSubscription,
 } from "@/app/subscriptions/actions";
@@ -14,6 +16,7 @@ vi.mock("@/server/services/subscriptions", () => ({
   deleteSubscription: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 const updateService = vi.mocked(service.updateSubscription);
 const deleteService = vi.mocked(service.deleteSubscription);
 
@@ -169,6 +172,33 @@ describe("subscription actions", () => {
 
       expect(updateService.mock.calls[0]?.[1]).toEqual({ status: "cancelled" });
       expect(state).toEqual({ status: "error", error: rejected.error });
+    });
+  });
+
+  describe("deleteSubscriptionForm", () => {
+    it("AC-9.6 / US-2: refuses to delete without the confirmation box", async () => {
+      const state = await deleteSubscriptionForm("sub-1", { status: "idle" }, new FormData());
+
+      expect(state).toEqual({
+        status: "error",
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Tick the box to confirm the deletion",
+          fields: { confirm: "Tick the box to confirm the deletion" },
+        },
+      });
+      expect(deleteService).not.toHaveBeenCalled();
+    });
+
+    it("AC-9.6 / US-2: with confirmation, deletes and returns to the list", async () => {
+      deleteService.mockResolvedValue({ data: { id: "sub-1" } });
+      const data = new FormData();
+      data.set("confirm", "on");
+
+      await deleteSubscriptionForm("sub-1", { status: "idle" }, data);
+
+      expect(deleteService).toHaveBeenCalledWith("sub-1");
+      expect(redirect).toHaveBeenCalledWith("/subscriptions");
     });
   });
 });
