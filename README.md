@@ -13,6 +13,7 @@ Built with Claude Code using an **Explore → Plan → Implement → Commit** wo
 | 3. Annotated Claude Code session log | [`docs/claude-setup/SESSION_LOG.md`](docs/claude-setup/SESSION_LOG.md) |
 | 4. Reflection document | [`docs/claude-setup/REFLECTION.md`](docs/claude-setup/REFLECTION.md) |
 | 5. Custom skill `/add-feature` (v1 → v2) | [`.claude/skills/add-feature/`](.claude/skills/add-feature/) · [iteration log](docs/hw5/ITERATION.md) · runs [1](docs/hw5/RUN-1.md), [2](docs/hw5/RUN-2.md) |
+| 6. MCP integration (Prisma MCP server) | [`.mcp.json`](.mcp.json) · [setup and demo](docs/hw5/MCP.md) · [HW5 index](docs/hw5/README.md) |
 
 ---
 
