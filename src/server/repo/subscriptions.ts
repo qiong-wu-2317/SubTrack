@@ -73,7 +73,9 @@ export async function updateSubscriptionById(
   return toDetail(row);
 }
 
-/** Hard delete; the schema cascades the subscription's fees. */
-export async function deleteSubscriptionById(id: string): Promise<void> {
-  await db.subscription.delete({ where: { id } });
+/** Hard delete; the DB foreign key cascades the fees. Returns false when no row matched. */
+export async function deleteSubscriptionById(id: string): Promise<boolean> {
+  // deleteMany reports a count instead of throwing a Prisma error on a missing id.
+  const { count } = await db.subscription.deleteMany({ where: { id } });
+  return count > 0;
 }

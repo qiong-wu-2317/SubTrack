@@ -9,6 +9,10 @@ import {
 } from "@/server/repo/subscriptions";
 import type { SubscriptionUpdate } from "@/server/schemas";
 
+function notFound(id: string) {
+  return failure("NOT_FOUND", `Subscription ${id} not found`);
+}
+
 /** US-2: apply a partial update, enforcing BR-4 against the status as of `now` (BR-5). */
 export async function updateSubscription(
   id: string,
@@ -16,7 +20,7 @@ export async function updateSubscription(
   now: Date,
 ): Promise<Result<SubscriptionDetail>> {
   const current = await findSubscriptionById(id);
-  if (current === null) throw new Error(`Subscription ${id} not found`);
+  if (current === null) return notFound(id);
 
   const from = effectiveStatus(current, now);
   // BR-4: expired is terminal, so nothing about it may change.
@@ -32,6 +36,6 @@ export async function updateSubscription(
 
 /** US-2: hard delete; fees go with it (and payments, once US-6 adds them). */
 export async function deleteSubscription(id: string): Promise<Result<{ id: string }>> {
-  await deleteSubscriptionById(id);
-  return { data: { id } };
+  const deleted = await deleteSubscriptionById(id);
+  return deleted ? { data: { id } } : notFound(id);
 }
