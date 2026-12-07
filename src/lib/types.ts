@@ -33,6 +33,8 @@ export type SubscriptionRecord = Billable & {
   status: SubscriptionStatus;
   autoRenew: boolean;
   endDate: Date | null;
+  nextRenewalDate: Date;
+  trialEndDate: Date | null;
 };
 
 /** Everything the edit form shows (US-2). Calendar days are UTC midnight (BR-7). */

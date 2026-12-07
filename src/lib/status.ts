@@ -8,7 +8,7 @@ type StatusInput = {
 };
 
 /** Midnight UTC of `now`'s calendar day (BR-7: calendar dates are stored as UTC midnight). */
-function utcDayStart(now: Date): Date {
+export function utcDayStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 

@@ -23,7 +23,7 @@ requires the `confirm` checkbox.
 |---|---|---|
 | GET | `/api/subscriptions` | `Subscription[]` with fees |
 | GET | `/api/summary?currency=USD` | `{ summaries: CurrencySummary[] }`, see below |
-| GET | `/api/upcoming?days=30` | Renewals, trial ends and expirations within N days |
+| GET | `/api/upcoming?days=30` | `{ upcoming: UpcomingItem[] }`, renewals within N days (see below). Trial-end and expiry events come with US-5 |
 | GET | `/api/export?format=csv\|json` | File download |
 
 ## `GET /api/summary`
@@ -52,6 +52,22 @@ its `endDate` (BR-5). Currencies with neither active nor trial subscriptions are
 largest-remainder method; `share` and `percent` are 0 when the currency's monthly total is 0.
 The dashboard limits the breakdown to 5 rows (smaller categories roll into `other`). The API returns every category.
 An invalid `currency` returns 400 `VALIDATION_ERROR` with `fields.currency`.
+
+## `GET /api/upcoming`
+`days` is optional: an integer from 1 to 365, default 30. Anything else returns 400 `VALIDATION_ERROR`
+with `fields.days`.
+```json
+{
+  "upcoming": [
+    { "id": "ckx…", "name": "StreamFlix", "date": "2026-03-17T00:00:00.000Z", "amountCents": 1599, "currency": "USD" }
+  ]
+}
+```
+Lists plans due from today through today + `days`, both ends inclusive, in UTC calendar days. Sorted by
+`date`, then name, then `id`. Only plans that will actually bill again: effective status `active` or
+`trial` (BR-5, BR-8) with `autoRenew` on. A trial's `date` is its `trialEndDate` when set. `amountCents`
+is the per-cycle amount plus recurring fees (BR-9), in the subscription's currency. Evaluated as of
+the request time.
 
 ## Error shape
 ```json

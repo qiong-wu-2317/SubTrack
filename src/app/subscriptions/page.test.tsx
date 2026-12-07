@@ -20,6 +20,8 @@ function record(overrides: Partial<SubscriptionRecord>): SubscriptionRecord {
     status: "active",
     autoRenew: true,
     endDate: null,
+    nextRenewalDate: new Date("2026-04-01T00:00:00Z"),
+    trialEndDate: null,
     fees: [],
     ...overrides,
   };
