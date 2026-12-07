@@ -16,7 +16,8 @@ const summary = (currency: string, monthly: number) =>
 
 /** The opening tag of the link to `href`, so attributes can be checked in any order. */
 function linkTag(html: string, href: string): string {
-  return html.match(new RegExp(`<a [^>]*href="${href.replace(/[?]/g, "\\?")}"[^>]*>`))?.[0] ?? "";
+  const escapedHref = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return html.match(new RegExp(`<a [^>]*href="${escapedHref}"[^>]*>`))?.[0] ?? "";
 }
 
 async function renderPage(searchParams: Record<string, string> = {}) {
