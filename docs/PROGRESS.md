@@ -58,7 +58,9 @@
 ## Next
 - US-1 add subscription (form + `createSubscription` action; `SubscriptionInputSchema` already exists).
   Add a decimal-amount → cents parser (integer math) and use it in both the add and edit forms.
-- US-6 log payment: `advanceRenewal` (BR-3 month-end clamp) + Payment model.
+- US-6 log payment: `advanceRenewal` (BR-3 month-end clamp), `logPayment` action/service. The `Payment`
+  model, `add_payments` migration and `src/server/repo/payments.ts` are done (via the Prisma MCP server,
+  see `docs/hw5/MCP.md`).
 - E2E: install chromium; replace the smoke test with the critical flows.
 - US-5 trial-end and expiry events on `/api/upcoming`.
 

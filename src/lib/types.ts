@@ -37,6 +37,17 @@ export type SubscriptionRecord = Billable & {
   trialEndDate: Date | null;
 };
 
+/** A recorded payment (US-6). Amounts are in the subscription's currency. */
+export type PaymentRecord = {
+  id: string;
+  subscriptionId: string;
+  amountCents: Cents;
+  currency: string;
+  paidAt: Date;
+  periodStartDate: Date;
+  periodEndDate: Date;
+};
+
 /** Everything the edit form shows (US-2). Calendar days are UTC midnight (BR-7). */
 export type SubscriptionDetail = SubscriptionRecord & {
   vendor: string | null;

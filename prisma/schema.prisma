@@ -1,4 +1,4 @@
-// See docs/PRD.md § Core entities. Payment is added with US-6.
+// See docs/PRD.md § Core entities. Payment was added with US-6 (migration add_payments).
 // ADR-2: SQLite in dev; switch `provider` to "postgresql" for prod.
 // ADR-6: enums are stored as strings; allowed values live in src/lib/types.ts and are
 // validated by Zod in src/server/schemas.ts.
@@ -36,6 +36,7 @@ model Subscription {
   paymentMethodId String?
   paymentMethod   PaymentMethod? @relation(fields: [paymentMethodId], references: [id], onDelete: SetNull)
   fees            Fee[]
+  payments        Payment[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
@@ -53,6 +54,26 @@ model Fee {
   /// BR-9: recurring fees are charged once per billing cycle.
   recurring      Boolean
   createdAt      DateTime     @default(now())
+
+  @@index([subscriptionId])
+}
+
+/// A payment the user recorded. SubTrack records payments; it never makes them (ADR-5).
+model Payment {
+  id              String       @id @default(cuid())
+  subscriptionId  String
+  /// Deleting a subscription deletes its payments (docs/API.md deleteSubscription).
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  /// BR-1: integer minor units.
+  amountCents     Int
+  /// ISO 4217, uppercase; equals the subscription's currency (BR-6).
+  currency        String
+  /// The instant the payment was made (UTC).
+  paidAt          DateTime
+  /// The billing period this payment covers, as calendar days.
+  periodStartDate DateTime
+  periodEndDate   DateTime
+  createdAt       DateTime     @default(now())
 
   @@index([subscriptionId])
 }

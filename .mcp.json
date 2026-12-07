@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "prisma": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "prisma",
+        "mcp"
+      ],
+      "env": {}
+    }
+  }
+}
