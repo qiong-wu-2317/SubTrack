@@ -1,5 +1,5 @@
 import { compareAsc, isAfter, isBefore } from "date-fns";
-import { utcDayStart } from "@/lib/status";
+import { effectiveStatus, utcDayStart } from "@/lib/status";
 import type { SubscriptionRecord } from "@/lib/types";
 
 export type UpcomingItem = {
@@ -13,6 +13,16 @@ function addUtcDays(day: Date, days: number): Date {
   return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + days));
 }
 
+/**
+ * BR-8: only active plans and trials (which convert) bill again; BR-5 decides what has expired.
+ * A plan without auto-renew ends instead of renewing, which is a US-5 expiry event.
+ */
+function willRenew(sub: SubscriptionRecord, now: Date): boolean {
+  if (!sub.autoRenew) return false;
+  const status = effectiveStatus(sub, now);
+  return status === "active" || status === "trial";
+}
+
 /** US-4: renewals due from today through today + `days`, both ends inclusive, in UTC days. */
 export function listUpcoming(
   subs: readonly SubscriptionRecord[],
@@ -22,6 +32,7 @@ export function listUpcoming(
   const last = addUtcDays(first, input.days);
   const items: UpcomingItem[] = [];
   for (const sub of subs) {
+    if (!willRenew(sub, input.now)) continue;
     const date = utcDayStart(sub.nextRenewalDate);
     if (isBefore(date, first) || isAfter(date, last)) continue;
     items.push({ id: sub.id, name: sub.name, date });
