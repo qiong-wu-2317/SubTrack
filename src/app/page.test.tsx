@@ -1,23 +1,47 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage, { dynamic } from "@/app/page";
 import { getSpendSummary } from "@/server/services/summary";
+import { getUpcoming } from "@/server/services/upcoming";
 import { asCents, currencySummary } from "../../tests/fixtures";
 import { count, render } from "../../tests/render";
 
-// The page is a thin shell over the service; the service has its own integration test.
+// The page is a thin shell over the services; each service has its own integration test.
 vi.mock("@/server/services/summary", () => ({ getSpendSummary: vi.fn() }));
+vi.mock("@/server/services/upcoming", () => ({ getUpcoming: vi.fn() }));
 const mockedSummary = vi.mocked(getSpendSummary);
+const mockedUpcoming = vi.mocked(getUpcoming);
 
 const summary = (currency: string, monthly: number) =>
   currencySummary({ currency, monthlyCents: asCents(monthly), activeCount: 1 });
 
-async function renderPage() {
-  return render(await DashboardPage());
+async function renderPage(searchParams: Record<string, string> = {}) {
+  return render(await DashboardPage({ searchParams: Promise.resolve(searchParams) }));
 }
 
 describe("dashboard page", () => {
   beforeEach(() => {
     mockedSummary.mockReset();
+    mockedUpcoming.mockReset();
+    mockedUpcoming.mockResolvedValue([]);
+  });
+
+  it("AC-10.8: the Upcoming section defaults to 30 days and links to 7 / 30", async () => {
+    mockedSummary.mockResolvedValue([]);
+    const { html, text } = await renderPage();
+    expect(text).toContain("Upcoming");
+    expect(mockedUpcoming).toHaveBeenCalledWith({ days: 30, now: expect.any(Date) });
+    expect(html).toContain('href="/?days=7"');
+    expect(html).toMatch(/href="\/\?days=30"[^>]*aria-current="page"/);
+  });
+
+  it("AC-10.8: ?days=7 narrows the window; an invalid value falls back to 30", async () => {
+    mockedSummary.mockResolvedValue([]);
+    const { html } = await renderPage({ days: "7" });
+    expect(mockedUpcoming).toHaveBeenLastCalledWith(expect.objectContaining({ days: 7 }));
+    expect(html).toMatch(/href="\/\?days=7"[^>]*aria-current="page"/);
+
+    await renderPage({ days: "abc" });
+    expect(mockedUpcoming).toHaveBeenLastCalledWith(expect.objectContaining({ days: 30 }));
   });
 
   it("US-3: asks the service for every currency as of the request time", async () => {
