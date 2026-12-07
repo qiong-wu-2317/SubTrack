@@ -36,6 +36,8 @@ function sub(overrides: {
     status: overrides.status ?? "active",
     autoRenew: overrides.autoRenew ?? true,
     endDate: overrides.endDate ?? null,
+    nextRenewalDate: new Date("2026-04-01T00:00:00Z"),
+    trialEndDate: null,
     fees: overrides.fees ?? [],
   };
 }
