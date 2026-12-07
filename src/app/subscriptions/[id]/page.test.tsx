@@ -106,6 +106,9 @@ describe("subscription edit page", () => {
     const { html, text } = await renderPage();
 
     expect(text).toContain("Status: active");
-    expect(html).toMatch(/<button[^>]*name="status"[^>]*value="paused"/);
+    const statusButtons = (html.match(/<button[^>]*>/g) ?? []).filter((tag) =>
+      tag.includes('name="status"'),
+    );
+    expect(statusButtons.some((tag) => tag.includes('value="paused"'))).toBe(true);
   });
 });

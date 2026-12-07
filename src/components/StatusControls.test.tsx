@@ -8,7 +8,10 @@ vi.mock("@/server/services/subscriptions", () => ({}));
 /** The `status` values the rendered buttons would submit, in order. */
 function targets(status: SubscriptionStatus): string[] {
   const { html } = render(<StatusControls id="sub-1" status={status} />);
-  return [...html.matchAll(/<button[^>]*name="status"[^>]*value="([a-z]+)"/g)].map((m) => m[1] ?? "");
+  // Attribute order is React's business, so look inside each button tag.
+  return (html.match(/<button[^>]*>/g) ?? [])
+    .filter((tag) => tag.includes('name="status"'))
+    .map((tag) => /value="([a-z]+)"/.exec(tag)?.[1] ?? "");
 }
 
 describe("StatusControls", () => {
