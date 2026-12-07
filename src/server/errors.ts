@@ -34,16 +34,26 @@ export function errorResponse(
 }
 
 /** API.md error shape: first message per top-level field. */
-export function validationErrorResponse(error: z.ZodError): Response {
+export function validationFailure(error: z.ZodError): ErrorBody {
   const fields: Record<string, string> = {};
   for (const issue of error.issues) {
     fields[String(issue.path[0] ?? "_")] ??= issue.message;
   }
-  return errorResponse("VALIDATION_ERROR", error.issues[0]?.message ?? "Invalid input", fields);
+  return failure("VALIDATION_ERROR", error.issues[0]?.message ?? "Invalid input", fields);
 }
 
-/** Log server-side and return a generic 500, so stack traces never reach the client. */
-export function internalErrorResponse(err: unknown): Response {
+export function validationErrorResponse(error: z.ZodError): Response {
+  const { error: body } = validationFailure(error);
+  return errorResponse(body.code, body.message, body.fields);
+}
+
+/** Log server-side and return a generic error, so stack traces never reach the client. */
+export function internalFailure(err: unknown): ErrorBody {
   console.error(err);
-  return errorResponse("INTERNAL", "Something went wrong");
+  return failure("INTERNAL", "Something went wrong");
+}
+
+export function internalErrorResponse(err: unknown): Response {
+  const { error: body } = internalFailure(err);
+  return errorResponse(body.code, body.message);
 }

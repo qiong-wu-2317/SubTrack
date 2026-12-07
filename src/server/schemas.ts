@@ -63,3 +63,5 @@ export const SubscriptionUpdateSchema = SubscriptionFieldsSchema.partial().refin
   customNeedsInterval.options,
 );
 export type SubscriptionUpdate = z.infer<typeof SubscriptionUpdateSchema>;
+
+export const SubscriptionIdSchema = z.string().min(1, { error: "id is required" });
