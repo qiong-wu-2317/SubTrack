@@ -79,6 +79,26 @@ Each criterion lists the tests that verify it.
   rendered per request, so BR-5 always uses today's date.
   *Tests:* `CurrencySummaryCard.test.tsx`, `page.test.tsx`, `route.test.ts` (AC-3.8 per-request rendering).
 
+### US-4 Upcoming renewals (issue #10)
+Criteria are numbered after the issue. Tests are in `src/lib/upcoming.test.ts` unless noted.
+
+- **AC-10.1 Window.** A renewal is listed when its date falls within `[today, today + days]` in UTC
+  calendar days, both ends inclusive (BR-7).
+- **AC-10.2 Order.** Sorted by date ascending; ties by name, then `id`.
+- **AC-10.3 What renews.** Only plans whose `effectiveStatus` is `active` or `trial` and that have
+  `autoRenew` on (BR-5, BR-8). `paused`, `cancelled`, `expired` and non-renewing plans are excluded;
+  a non-renewing plan's end is a US-5 expiry event.
+- **AC-10.4 Trials.** A trial is listed on its `trialEndDate` (its first charge), else on `nextRenewalDate`.
+- **AC-10.5 Item.** Each item has name, date, the amount charged (per-cycle amount plus recurring fees,
+  BR-9) and its currency. The dashboard shows the date as a UTC calendar day and the amount with
+  `formatCents`. *Tests:* also `UpcomingList.test.tsx`.
+- **AC-10.6 `days`.** An integer from 1 to 365, default 30; otherwise 400 `VALIDATION_ERROR` with
+  `fields.days`. *Tests:* `schemas.test.ts`, `api/upcoming/route.test.ts`.
+- **AC-10.7 `now`.** Results depend only on the `now` passed in; the route and page are `force-dynamic`
+  and pass `new Date()`. *Tests:* `services/upcoming.test.ts`, `api/upcoming/route.test.ts`.
+- **AC-10.8 Dashboard toggle.** The dashboard's Upcoming section links to 7 and 30 days (`?days=`),
+  defaults to 30, and falls back to 30 on an invalid value. *Tests:* `page.test.tsx`.
+
 ## Business rules
 - **BR-1** Money is integer minor units (cents). No floating-point arithmetic on money.
 - **BR-2** Monthly cost normalization: weekly ×52/12, quarterly ÷3, yearly ÷12, custom ×365/12/intervalDays; round to whole cents at the end.
