@@ -2,7 +2,11 @@ import "server-only";
 import { canTransition, effectiveStatus } from "@/lib/status";
 import type { SubscriptionDetail } from "@/lib/types";
 import { failure, type Result } from "@/server/errors";
-import { findSubscriptionById, updateSubscriptionById } from "@/server/repo/subscriptions";
+import {
+  deleteSubscriptionById,
+  findSubscriptionById,
+  updateSubscriptionById,
+} from "@/server/repo/subscriptions";
 import type { SubscriptionUpdate } from "@/server/schemas";
 
 /** US-2: apply a partial update, enforcing BR-4 against the status as of `now` (BR-5). */
@@ -24,4 +28,10 @@ export async function updateSubscription(
     return failure("INVALID_TRANSITION", `Cannot change status from ${from} to ${to}`);
   }
   return { data: await updateSubscriptionById(id, changes) };
+}
+
+/** US-2: hard delete; fees go with it (and payments, once US-6 adds them). */
+export async function deleteSubscription(id: string): Promise<Result<{ id: string }>> {
+  await deleteSubscriptionById(id);
+  return { data: { id } };
 }

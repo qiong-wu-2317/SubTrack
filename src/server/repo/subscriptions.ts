@@ -72,3 +72,8 @@ export async function updateSubscriptionById(
   const row = await db.subscription.update({ where: { id }, data: changes, include: { fees: true } });
   return toDetail(row);
 }
+
+/** Hard delete; the schema cascades the subscription's fees. */
+export async function deleteSubscriptionById(id: string): Promise<void> {
+  await db.subscription.delete({ where: { id } });
+}
