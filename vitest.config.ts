@@ -18,6 +18,8 @@ export default defineConfig({
     // Integration tests (src/server/**) share one throwaway DB, recreated once per run.
     // Each file clears its own tables in beforeEach.
     globalSetup: ["./tests/global-setup.ts"],
+    // Files clearing the same tables in parallel would wipe each other's rows mid-test.
+    fileParallelism: false,
     env: { DATABASE_URL: "file:./test.db" },
     coverage: {
       provider: "v8",
