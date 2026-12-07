@@ -44,4 +44,16 @@ describe("listUpcoming", () => {
     ];
     expect(names(listUpcoming(subs, { now: NOW, days: 7 }))).toEqual(["today", "last day"]);
   });
+
+  it("AC-10.2: sorts by date ascending, then name, then id", () => {
+    const subs = [
+      sub({ id: "b", name: "Zed", nextRenewalDate: DAY("2026-03-20") }),
+      sub({ id: "c", name: "Beta", nextRenewalDate: DAY("2026-03-18") }),
+      sub({ id: "z", name: "Alpha", nextRenewalDate: DAY("2026-03-18") }),
+      sub({ id: "a", name: "Alpha", nextRenewalDate: DAY("2026-03-18") }),
+      sub({ id: "d", name: "Late", nextRenewalDate: DAY("2026-03-16") }),
+    ];
+    const ids = listUpcoming(subs, { now: NOW, days: 30 }).map((i) => i.id);
+    expect(ids).toEqual(["d", "a", "z", "c", "b"]);
+  });
 });
