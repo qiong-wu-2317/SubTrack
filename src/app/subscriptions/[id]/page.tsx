@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DeleteSubscriptionForm } from "@/components/DeleteSubscriptionForm";
 import { StatusControls } from "@/components/StatusControls";
 import { SubscriptionEditForm } from "@/components/SubscriptionEditForm";
 import { effectiveStatus } from "@/lib/status";
@@ -30,6 +31,10 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ i
 
       <section aria-label="Edit" className="mt-6">
         <SubscriptionEditForm subscription={subscription} />
+      </section>
+
+      <section aria-label="Delete" className="mt-10 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+        <DeleteSubscriptionForm id={subscription.id} name={subscription.name} />
       </section>
     </main>
   );

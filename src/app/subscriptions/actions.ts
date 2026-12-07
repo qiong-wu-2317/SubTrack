@@ -1,8 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { SubscriptionDetail } from "@/lib/types";
-import { type ErrorBody, internalFailure, validationFailure, type Result } from "@/server/errors";
+import {
+  type ErrorBody,
+  failure,
+  internalFailure,
+  validationFailure,
+  type Result,
+} from "@/server/errors";
 import { SubscriptionIdSchema, SubscriptionUpdateSchema } from "@/server/schemas";
 import * as service from "@/server/services/subscriptions";
 
@@ -99,4 +106,23 @@ export async function changeStatusForm(
 ): Promise<SubscriptionFormState> {
   const result = await updateSubscription(id, { status: form.get("status") });
   return "data" in result ? { status: "saved" } : { status: "error", error: result.error };
+}
+
+const CONFIRM_MESSAGE = "Tick the box to confirm the deletion";
+
+/** US-2: delete only when the confirmation box was ticked, then go back to the list. */
+export async function deleteSubscriptionForm(
+  id: string,
+  _previous: SubscriptionFormState,
+  form: FormData,
+): Promise<SubscriptionFormState> {
+  // The checkbox is `required` in the UI; check again here so no request skips it.
+  if (form.get("confirm") !== "on") {
+    const { error } = failure("VALIDATION_ERROR", CONFIRM_MESSAGE, { confirm: CONFIRM_MESSAGE });
+    return { status: "error", error };
+  }
+  const result = await deleteSubscription(id);
+  if ("error" in result) return { status: "error", error: result.error };
+  // redirect() throws to end the request, so it stays outside any try/catch.
+  redirect("/subscriptions");
 }
