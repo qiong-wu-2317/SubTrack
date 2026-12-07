@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/repo/db";
-import { updateSubscription } from "@/server/services/subscriptions";
+import { deleteSubscription, updateSubscription } from "@/server/services/subscriptions";
 
 const NOW = new Date("2026-03-15T12:00:00Z");
 const DAY = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -90,6 +90,20 @@ describe("subscriptions service", () => {
         },
       });
       expect((await db.subscription.findUnique({ where: { id } }))?.name).toBe("StreamCo");
+    });
+  });
+
+  describe("deleteSubscription", () => {
+    it("AC-9.5 / US-2: deleting removes the subscription and cascades its fees", async () => {
+      const id = await addSubscription({ fees: 2 });
+      const otherId = await addSubscription({ fees: 1 });
+
+      const result = await deleteSubscription(id);
+
+      expect(result).toEqual({ data: { id } });
+      expect(await db.subscription.findUnique({ where: { id } })).toBeNull();
+      expect(await db.fee.count({ where: { subscriptionId: id } })).toBe(0);
+      expect(await db.fee.count({ where: { subscriptionId: otherId } })).toBe(1);
     });
   });
 });
