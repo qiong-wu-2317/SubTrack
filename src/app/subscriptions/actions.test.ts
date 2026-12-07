@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  changeStatusForm,
   deleteSubscription,
   saveSubscriptionForm,
   updateSubscription,
@@ -152,6 +153,22 @@ describe("subscription actions", () => {
         }),
       });
       expect(updateService).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("changeStatusForm", () => {
+    it("AC-9.9 / BR-4: submits only the new status and reports the service's answer", async () => {
+      const rejected = {
+        error: { code: "INVALID_TRANSITION" as const, message: "Cannot change status from paused to cancelled" },
+      };
+      updateService.mockResolvedValue(rejected);
+      const data = new FormData();
+      data.set("status", "cancelled");
+
+      const state = await changeStatusForm("sub-1", { status: "idle" }, data);
+
+      expect(updateService.mock.calls[0]?.[1]).toEqual({ status: "cancelled" });
+      expect(state).toEqual({ status: "error", error: rejected.error });
     });
   });
 });

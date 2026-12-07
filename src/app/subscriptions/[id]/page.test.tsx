@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SubscriptionPage, { dynamic } from "@/app/subscriptions/[id]/page";
 import type { SubscriptionDetail } from "@/lib/types";
 import { getSubscription } from "@/server/services/subscriptions";
@@ -48,6 +48,10 @@ describe("subscription edit page", () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("AC-9.8 / US-2: shows an edit form prefilled with the stored values", async () => {
     mockedGet.mockResolvedValue(detail());
 
@@ -81,5 +85,27 @@ describe("subscription edit page", () => {
 
   it("AC-9.8 / BR-5: renders per request so status uses today's date", () => {
     expect(dynamic).toBe("force-dynamic");
+  });
+
+  it("AC-9.9 / BR-5: status controls use the status as of the request time", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-15T12:00:00Z"));
+    mockedGet.mockResolvedValue(detail({ autoRenew: false, endDate: DAY("2026-03-01") }));
+
+    const { html, text } = await renderPage();
+
+    expect(text).toContain("Status: expired");
+    expect(html).not.toMatch(/<button[^>]*name="status"/);
+  });
+
+  it("AC-9.9 / US-2: an active subscription can be paused or cancelled from the page", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-15T12:00:00Z"));
+    mockedGet.mockResolvedValue(detail());
+
+    const { html, text } = await renderPage();
+
+    expect(text).toContain("Status: active");
+    expect(html).toMatch(/<button[^>]*name="status"[^>]*value="paused"/);
   });
 });
