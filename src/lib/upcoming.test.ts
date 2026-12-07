@@ -109,4 +109,19 @@ describe("listUpcoming", () => {
       ["no trial end", DAY("2026-03-19")],
     ]);
   });
+
+  it("AC-10.5 / BR-9: each item carries its charge (amount + recurring fees) and currency", () => {
+    const withFees: SubscriptionRecord = {
+      ...sub({ id: "f", name: "Gym", nextRenewalDate: DAY("2026-03-16") }),
+      amountCents: asCents(3500),
+      currency: "EUR",
+      fees: [
+        { kind: "tax", amountCents: asCents(280), recurring: true },
+        { kind: "setup", amountCents: asCents(4900), recurring: false },
+      ],
+    };
+    expect(listUpcoming([withFees], { now: NOW, days: 7 })).toEqual([
+      { id: "f", name: "Gym", date: DAY("2026-03-16"), amountCents: 3780, currency: "EUR" },
+    ]);
+  });
 });
