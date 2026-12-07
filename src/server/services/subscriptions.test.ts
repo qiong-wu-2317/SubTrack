@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/repo/db";
-import { deleteSubscription, updateSubscription } from "@/server/services/subscriptions";
+import {
+  deleteSubscription,
+  listSubscriptions,
+  updateSubscription,
+} from "@/server/services/subscriptions";
 
 const NOW = new Date("2026-03-15T12:00:00Z");
 const DAY = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 async function addSubscription(
-  data: { status?: string; autoRenew?: boolean; endDate?: Date; fees?: number } = {},
+  data: { name?: string; status?: string; autoRenew?: boolean; endDate?: Date; fees?: number } = {},
 ): Promise<string> {
   const { fees = 0, ...rest } = data;
   const row = await db.subscription.create({
@@ -112,5 +116,17 @@ describe("subscriptions service", () => {
 
     expect(await updateSubscription("missing-id", { name: "X" }, NOW)).toEqual(notFound);
     expect(await deleteSubscription("missing-id")).toEqual(notFound);
+  });
+
+  it("AC-9.10 / US-2: lists every subscription by name, whatever its status", async () => {
+    await addSubscription({ name: "Zeta", status: "expired" });
+    await addSubscription({ name: "Alpha", status: "paused", fees: 1 });
+
+    const list = await listSubscriptions();
+
+    expect(list.map((s) => [s.name, s.status, s.fees.length])).toEqual([
+      ["Alpha", "paused", 1],
+      ["Zeta", "expired", 0],
+    ]);
   });
 });

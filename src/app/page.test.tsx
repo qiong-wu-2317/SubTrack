@@ -48,4 +48,10 @@ describe("dashboard page", () => {
     expect(text).toContain("$123.66");
     expect(text).not.toContain("No active subscriptions yet.");
   });
+
+  it("AC-9.10 / US-2: links to the subscription list", async () => {
+    mockedSummary.mockResolvedValue([]);
+    const { html } = await renderPage();
+    expect(html).toContain('href="/subscriptions"');
+  });
 });
