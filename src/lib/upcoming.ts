@@ -1,4 +1,4 @@
-import { isAfter, isBefore } from "date-fns";
+import { compareAsc, isAfter, isBefore } from "date-fns";
 import { utcDayStart } from "@/lib/status";
 import type { SubscriptionRecord } from "@/lib/types";
 
@@ -26,5 +26,9 @@ export function listUpcoming(
     if (isBefore(date, first) || isAfter(date, last)) continue;
     items.push({ id: sub.id, name: sub.name, date });
   }
-  return items;
+  // Names are not unique, so `id` makes the order total and stable.
+  return items.sort(
+    (a, b) =>
+      compareAsc(a.date, b.date) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+  );
 }
