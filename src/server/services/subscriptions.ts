@@ -1,13 +1,19 @@
 import "server-only";
 import { canTransition, effectiveStatus } from "@/lib/status";
-import type { SubscriptionDetail } from "@/lib/types";
+import type { SubscriptionDetail, SubscriptionRecord } from "@/lib/types";
 import { failure, type Result } from "@/server/errors";
 import {
   deleteSubscriptionById,
   findSubscriptionById,
+  listSubscriptionsWithFees,
   updateSubscriptionById,
 } from "@/server/repo/subscriptions";
 import type { SubscriptionUpdate } from "@/server/schemas";
+
+/** US-2: every subscription, by name, in any status. */
+export async function listSubscriptions(): Promise<SubscriptionRecord[]> {
+  return listSubscriptionsWithFees();
+}
 
 /** US-2: one subscription for the edit page, or null. */
 export async function getSubscription(id: string): Promise<SubscriptionDetail | null> {

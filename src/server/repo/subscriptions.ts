@@ -45,7 +45,11 @@ function toRecord(row: SubscriptionRow & { fees: FeeRow[] }): SubscriptionRecord
 }
 
 export async function listSubscriptionsWithFees(): Promise<SubscriptionRecord[]> {
-  const rows = await db.subscription.findMany({ include: { fees: true } });
+  // Name order for lists; ties by id so the order is stable.
+  const rows = await db.subscription.findMany({
+    include: { fees: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
   return rows.map(toRecord);
 }
 
