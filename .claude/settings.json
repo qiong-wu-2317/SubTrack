@@ -14,7 +14,8 @@
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "Bash(git show *)"
+      "Bash(git show *)",
+      "mcp__prisma__migrate-status"
     ],
     "ask": [
       "Bash(git add *)",
@@ -25,7 +26,9 @@
       "Bash(npm run db:migrate *)",
       "Bash(npx prisma migrate dev *)",
       "WebFetch",
-      "WebSearch"
+      "WebSearch",
+      "mcp__prisma__migrate-dev",
+      "mcp__prisma__Prisma-Studio"
     ],
     "deny": [
       "Read(./.env)",
@@ -37,7 +40,8 @@
       "Bash(git push *)",
       "Bash(git rebase *)",
       "Bash(git reset --hard *)",
-      "Bash(git commit --amend *)"
+      "Bash(git commit --amend *)",
+      "mcp__prisma__migrate-reset"
     ]
   }
 }
