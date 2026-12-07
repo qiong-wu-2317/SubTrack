@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectiveStatus } from "@/lib/status";
+import { canTransition, effectiveStatus } from "@/lib/status";
 import type { SubscriptionStatus } from "@/lib/types";
 
 const NOW = new Date("2026-03-15T12:00:00Z");
@@ -40,5 +40,23 @@ describe("effectiveStatus", () => {
 
   it("BR-4: expired is terminal", () => {
     expect(effectiveStatus(sub("expired", true, null), NOW)).toBe("expired");
+  });
+});
+
+// BR-4: trial → active | cancelled; active ↔ paused; active → cancelled → expired.
+const ALLOWED: ReadonlyArray<readonly [SubscriptionStatus, SubscriptionStatus]> = [
+  ["trial", "active"],
+  ["trial", "cancelled"],
+  ["active", "paused"],
+  ["paused", "active"],
+  ["active", "cancelled"],
+  ["cancelled", "expired"],
+];
+
+describe("canTransition", () => {
+  it("AC-9.1 / BR-4: every listed transition is allowed", () => {
+    for (const [from, to] of ALLOWED) {
+      expect(canTransition(from, to), `${from} → ${to}`).toBe(true);
+    }
   });
 });
