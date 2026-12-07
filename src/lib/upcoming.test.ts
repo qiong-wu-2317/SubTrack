@@ -13,6 +13,8 @@ function sub(overrides: {
   name?: string;
   nextRenewalDate: Date;
   status?: SubscriptionStatus;
+  autoRenew?: boolean;
+  endDate?: Date | null;
 }): SubscriptionRecord {
   seq += 1;
   return {
@@ -24,8 +26,8 @@ function sub(overrides: {
     billingCycle: "monthly",
     intervalDays: null,
     status: overrides.status ?? "active",
-    autoRenew: true,
-    endDate: null,
+    autoRenew: overrides.autoRenew ?? true,
+    endDate: overrides.endDate ?? null,
     nextRenewalDate: overrides.nextRenewalDate,
     trialEndDate: null,
     fees: [],
@@ -55,5 +57,31 @@ describe("listUpcoming", () => {
     ];
     const ids = listUpcoming(subs, { now: NOW, days: 30 }).map((i) => i.id);
     expect(ids).toEqual(["d", "a", "z", "c", "b"]);
+  });
+
+  it("AC-10.3 / BR-5 / BR-8: only plans that will actually renew are listed", () => {
+    const renews = DAY("2026-03-20");
+    const subs = [
+      sub({ name: "active", nextRenewalDate: renews }),
+      sub({ name: "trial", status: "trial", nextRenewalDate: renews }),
+      sub({ name: "paused", status: "paused", nextRenewalDate: renews }),
+      sub({ name: "cancelled", status: "cancelled", nextRenewalDate: renews }),
+      sub({ name: "expired", status: "expired", nextRenewalDate: renews }),
+      // BR-5: effectiveStatus says expired once the end date has passed.
+      sub({
+        name: "ended",
+        autoRenew: false,
+        endDate: DAY("2026-03-14"),
+        nextRenewalDate: renews,
+      }),
+      // Not expired yet, but it will not renew; its end is a US-5 expiry event.
+      sub({
+        name: "not renewing",
+        autoRenew: false,
+        endDate: DAY("2026-03-31"),
+        nextRenewalDate: renews,
+      }),
+    ];
+    expect(names(listUpcoming(subs, { now: NOW, days: 30 }))).toEqual(["active", "trial"]);
   });
 });
