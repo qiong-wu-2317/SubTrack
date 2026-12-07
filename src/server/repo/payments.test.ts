@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { cents } from "@/lib/money";
 import { db } from "@/server/repo/db";
 import { createPayment, listPaymentsForSubscription } from "@/server/repo/payments";
 
@@ -29,7 +30,7 @@ describe("payments repo", () => {
 
     const created = await createPayment({
       subscriptionId,
-      amountCents: 1599,
+      amountCents: cents(1599),
       currency: "USD",
       paidAt: new Date("2026-02-17T09:30:00Z"),
       periodStartDate: DAY("2026-02-17"),
@@ -54,7 +55,7 @@ describe("payments repo", () => {
   it("US-6: lists a subscription's payments oldest first, and only its own", async () => {
     const mine = await addSubscription("StreamFlix");
     const other = await addSubscription("CloudBox");
-    const base = { amountCents: 1599, currency: "USD" };
+    const base = { amountCents: cents(1599), currency: "USD" };
     await createPayment({
       ...base,
       subscriptionId: mine,
@@ -88,7 +89,7 @@ describe("payments repo", () => {
     const subscriptionId = await addSubscription("StreamFlix");
     await createPayment({
       subscriptionId,
-      amountCents: 1599,
+      amountCents: cents(1599),
       currency: "USD",
       paidAt: new Date("2026-02-17T09:30:00Z"),
       periodStartDate: DAY("2026-02-17"),

@@ -36,3 +36,14 @@ export type SubscriptionRecord = Billable & {
   nextRenewalDate: Date;
   trialEndDate: Date | null;
 };
+
+/** A recorded payment (US-6). Amounts are in the subscription's currency. */
+export type PaymentRecord = {
+  id: string;
+  subscriptionId: string;
+  amountCents: Cents;
+  currency: string;
+  paidAt: Date;
+  periodStartDate: Date;
+  periodEndDate: Date;
+};
