@@ -9,6 +9,7 @@ assignment is in this folder, apart from the files Claude Code loads from fixed 
 | 1 | Custom skill in `.claude/skills/`, v1 and v2 | [`.claude/skills/add-feature/SKILL.md`](../../.claude/skills/add-feature/SKILL.md) (v2) · [`SKILL.v1.md`](SKILL.v1.md) (v1) · [`ITERATION.md`](ITERATION.md) |
 | 2 | MCP server configuration and a demonstrated workflow | [`.mcp.json`](../../.mcp.json) · [`MCP.md`](MCP.md) |
 | 3 | Session logs and screenshots | [`run-1-transcript.md`](run-1-transcript.md) · [`run-2-transcript.md`](run-2-transcript.md) · [`mcp-demo-transcript.md`](mcp-demo-transcript.md) · [`img/`](img/) |
+| 4 | Retrospective | [`RETROSPECTIVE.md`](RETROSPECTIVE.md) |
 
 ---
 
