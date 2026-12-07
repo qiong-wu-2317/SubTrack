@@ -20,6 +20,18 @@
   - Verified: `npm run check` (105 tests), `npm run test:coverage`, `next build`, and live `/` and
     `/api/summary` against the seed. Totals matched hand-computed values.
 
+- **US-2 edit, pause, cancel, delete** (issue #9), built with `/add-feature` (skill v2): AC-9.1…AC-9.10 in
+  `docs/PRD.md`, one red → green commit pair each. `canTransition` (BR-4), `SubscriptionInputSchema` /
+  `SubscriptionUpdateSchema`, `updateSubscription` / `deleteSubscription` service and Server Actions,
+  `/subscriptions` list and `/subscriptions/[id]` edit page with status controls and confirmed delete.
+  Test files now run serially (`fileParallelism: false`) because integration files share `test.db`.
+
+## Decisions made during US-2
+- The BR-4 guard uses the effective status (BR-5). An effectively expired subscription cannot be edited at all.
+- Keeping the same status is not a transition, so other fields can be edited alongside it.
+- `SubscriptionInputSchema` is defined now (US-1 reuses it); updates use its `.partial()` with the same rules.
+- The edit form takes the amount in whole cents; a decimal is rejected rather than parsed as a float.
+
 ## Decisions made during US-3
 - Date fields use the `Date` suffix (`nextRenewalDate`, `trialEndDate`); `API.md` was updated to match.
 - Pages read through services; the `ARCHITECTURE.md` diagram was updated to match.
@@ -29,12 +41,13 @@
 - Fees use the subscription's currency (no currency column on Fee).
 
 ## Next
-- US-1 add subscription (form + `createSubscription` action + `SubscriptionInputSchema`).
+- US-1 add subscription (form + `createSubscription` action; `SubscriptionInputSchema` already exists).
+  Add a decimal-amount → cents parser (integer math) and use it in both the add and edit forms.
 - US-6 log payment: `advanceRenewal` (BR-3 month-end clamp) + Payment model.
 - E2E: install chromium; replace the smoke test with the critical flows.
 
 ## Open questions
 - `REMINDER_LEAD_DAYS` default value and where it is configured (US-5).
 - `logPayment` input: currency and period start/end (PRD Payment entity) are missing from `API.md`.
-- Does a paused subscription's renewal date advance? Should BR-5 also expire a trial whose `endDate` has passed?
+- Does a paused subscription's renewal date advance? (US-2 leaves `nextRenewalDate` unchanged on pause/resume; decide in US-6.) Should BR-5 also expire a trial whose `endDate` has passed?
 - Should a background job ever persist `expired` to the DB, or is the computed status enough?

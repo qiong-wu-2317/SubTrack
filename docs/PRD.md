@@ -41,6 +41,34 @@ multi-tenant accounts in v1.
 
 ## Acceptance criteria
 
+### US-2 Edit, pause, cancel or delete (issue #9)
+Status changes are judged against the status as of the request (BR-5), so a non-renewing plan past its
+`endDate` is treated as `expired`. Keeping the same status is not a transition.
+
+- **AC-9.1 Allowed transitions.** `trial → active | cancelled`, `active ↔ paused`, `active → cancelled`,
+  `cancelled → expired` are allowed (BR-4). *Tests:* `status.test.ts` (canTransition).
+- **AC-9.2 Everything else is rejected.** Every other pair is rejected, and nothing leaves `expired`.
+  *Tests:* `status.test.ts` (canTransition).
+- **AC-9.3 Validated partial update.** `updateSubscription` accepts any subset of the US-1 fields and
+  validates it with the same rules (`SubscriptionUpdateSchema`, BR-1, BR-2), before the service is called.
+  *Tests:* `subscriptions/actions.test.ts`.
+- **AC-9.4 Rejected transition.** A disallowed status change, or any change to an (effectively) expired
+  subscription, returns `INVALID_TRANSITION` (409) with a message naming both statuses, and saves nothing.
+  *Tests:* `services/subscriptions.test.ts`.
+- **AC-9.5 Delete cascades.** Deleting removes the subscription and its fees (payments too, once US-6 adds
+  them). *Tests:* `services/subscriptions.test.ts`.
+- **AC-9.6 Delete is confirmed.** The UI requires ticking a box that names what is lost; the form action
+  re-checks it. *Tests:* `DeleteSubscriptionForm.test.tsx`, `subscriptions/actions.test.ts`, `[id]/page.test.tsx`.
+- **AC-9.7 Unknown id.** Update and delete return `NOT_FOUND` (404) for an unknown `id`; the edit page
+  renders the 404 page. *Tests:* `services/subscriptions.test.ts`, `[id]/page.test.tsx`.
+- **AC-9.8 Edit form.** `/subscriptions/[id]` shows a form prefilled with the stored values (calendar days
+  as their UTC day, amount in whole cents). *Tests:* `[id]/page.test.tsx`, `subscriptions/actions.test.ts`.
+- **AC-9.9 Status controls.** The edit page shows one button per transition allowed from the current
+  status, and none for `expired`. *Tests:* `StatusControls.test.tsx`, `[id]/page.test.tsx`, `subscriptions/actions.test.ts`.
+- **AC-9.10 List.** `/subscriptions` lists every subscription by name with its amount, cycle and current
+  status, each linking to its edit page; the dashboard links to it. *Tests:* `subscriptions/page.test.tsx`,
+  `services/subscriptions.test.ts`, `page.test.tsx`.
+
 ### US-3 Spend dashboard
 Each criterion lists the tests that verify it.
 
