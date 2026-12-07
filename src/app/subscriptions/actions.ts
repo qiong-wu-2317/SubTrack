@@ -90,3 +90,13 @@ export async function saveSubscriptionForm(
   const result = await updateSubscription(id, formToUpdate(form));
   return "data" in result ? { status: "saved" } : { status: "error", error: result.error };
 }
+
+/** US-2: pause, resume, cancel or expire; the submit button carries the new status (BR-4). */
+export async function changeStatusForm(
+  id: string,
+  _previous: SubscriptionFormState,
+  form: FormData,
+): Promise<SubscriptionFormState> {
+  const result = await updateSubscription(id, { status: form.get("status") });
+  return "data" in result ? { status: "saved" } : { status: "error", error: result.error };
+}
