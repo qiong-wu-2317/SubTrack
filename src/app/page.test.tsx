@@ -14,6 +14,11 @@ const mockedUpcoming = vi.mocked(getUpcoming);
 const summary = (currency: string, monthly: number) =>
   currencySummary({ currency, monthlyCents: asCents(monthly), activeCount: 1 });
 
+/** The opening tag of the link to `href`, so attributes can be checked in any order. */
+function linkTag(html: string, href: string): string {
+  return html.match(new RegExp(`<a [^>]*href="${href.replace(/[?]/g, "\\?")}"[^>]*>`))?.[0] ?? "";
+}
+
 async function renderPage(searchParams: Record<string, string> = {}) {
   return render(await DashboardPage({ searchParams: Promise.resolve(searchParams) }));
 }
@@ -30,15 +35,16 @@ describe("dashboard page", () => {
     const { html, text } = await renderPage();
     expect(text).toContain("Upcoming");
     expect(mockedUpcoming).toHaveBeenCalledWith({ days: 30, now: expect.any(Date) });
-    expect(html).toContain('href="/?days=7"');
-    expect(html).toMatch(/href="\/\?days=30"[^>]*aria-current="page"/);
+    expect(linkTag(html, "/?days=7")).not.toContain("aria-current");
+    expect(linkTag(html, "/?days=30")).toContain('aria-current="page"');
   });
 
   it("AC-10.8: ?days=7 narrows the window; an invalid value falls back to 30", async () => {
     mockedSummary.mockResolvedValue([]);
     const { html } = await renderPage({ days: "7" });
     expect(mockedUpcoming).toHaveBeenLastCalledWith(expect.objectContaining({ days: 7 }));
-    expect(html).toMatch(/href="\/\?days=7"[^>]*aria-current="page"/);
+    expect(linkTag(html, "/?days=7")).toContain('aria-current="page"');
+    expect(linkTag(html, "/?days=30")).not.toContain("aria-current");
 
     await renderPage({ days: "abc" });
     expect(mockedUpcoming).toHaveBeenLastCalledWith(expect.objectContaining({ days: 30 }));
@@ -66,7 +72,8 @@ describe("dashboard page", () => {
   it("BR-6: renders one card per currency, in the service's order", async () => {
     mockedSummary.mockResolvedValue([summary("EUR", 1999), summary("USD", 12366)]);
     const { html, text } = await renderPage();
-    expect(count(html, "<section")).toBe(2);
+    // Count currency cards by their label; the page has other sections (Upcoming).
+    expect(count(html, 'aria-labelledby="summary-')).toBe(2);
     expect(text.indexOf("EUR")).toBeLessThan(text.indexOf("USD"));
     expect(text).toContain("€19.99");
     expect(text).toContain("$123.66");
