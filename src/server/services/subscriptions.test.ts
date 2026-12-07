@@ -106,4 +106,11 @@ describe("subscriptions service", () => {
       expect(await db.fee.count({ where: { subscriptionId: otherId } })).toBe(1);
     });
   });
+
+  it("AC-9.7 / US-2: an unknown id returns NOT_FOUND for update and delete", async () => {
+    const notFound = { error: { code: "NOT_FOUND", message: "Subscription missing-id not found" } };
+
+    expect(await updateSubscription("missing-id", { name: "X" }, NOW)).toEqual(notFound);
+    expect(await deleteSubscription("missing-id")).toEqual(notFound);
+  });
 });
