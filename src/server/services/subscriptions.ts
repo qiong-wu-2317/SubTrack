@@ -1,0 +1,27 @@
+import "server-only";
+import { canTransition, effectiveStatus } from "@/lib/status";
+import type { SubscriptionDetail } from "@/lib/types";
+import { failure, type Result } from "@/server/errors";
+import { findSubscriptionById, updateSubscriptionById } from "@/server/repo/subscriptions";
+import type { SubscriptionUpdate } from "@/server/schemas";
+
+/** US-2: apply a partial update, enforcing BR-4 against the status as of `now` (BR-5). */
+export async function updateSubscription(
+  id: string,
+  changes: SubscriptionUpdate,
+  now: Date,
+): Promise<Result<SubscriptionDetail>> {
+  const current = await findSubscriptionById(id);
+  if (current === null) throw new Error(`Subscription ${id} not found`);
+
+  const from = effectiveStatus(current, now);
+  // BR-4: expired is terminal, so nothing about it may change.
+  if (from === "expired") {
+    return failure("INVALID_TRANSITION", "Expired subscriptions cannot be changed");
+  }
+  const to = changes.status;
+  if (to !== undefined && to !== from && !canTransition(from, to)) {
+    return failure("INVALID_TRANSITION", `Cannot change status from ${from} to ${to}`);
+  }
+  return { data: await updateSubscriptionById(id, changes) };
+}

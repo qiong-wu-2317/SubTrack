@@ -7,6 +7,17 @@ export type ErrorBody = {
   error: { code: ErrorCode; message: string; fields?: Record<string, string> };
 };
 
+/** What services and Server Actions return: the data, or the API.md error body. */
+export type Result<T> = { data: T } | ErrorBody;
+
+export function failure(
+  code: ErrorCode,
+  message: string,
+  fields?: Record<string, string>,
+): ErrorBody {
+  return { error: { code, message, ...(fields ? { fields } : {}) } };
+}
+
 const HTTP_STATUS: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 400,
   NOT_FOUND: 404,
@@ -19,8 +30,7 @@ export function errorResponse(
   message: string,
   fields?: Record<string, string>,
 ): Response {
-  const body: ErrorBody = { error: { code, message, ...(fields ? { fields } : {}) } };
-  return Response.json(body, { status: HTTP_STATUS[code] });
+  return Response.json(failure(code, message, fields), { status: HTTP_STATUS[code] });
 }
 
 /** API.md error shape: first message per top-level field. */

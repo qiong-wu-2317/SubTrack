@@ -16,3 +16,50 @@ export const SummaryQuerySchema = z.object({
   currency: CurrencySchema.optional(),
 });
 export type SummaryQuery = z.infer<typeof SummaryQuerySchema>;
+
+/** A calendar day as `YYYY-MM-DD`, stored as UTC midnight (BR-7). */
+const CalendarDateSchema = z.iso
+  .date({ error: "must be a date (YYYY-MM-DD)" })
+  .transform((day) => new Date(`${day}T00:00:00Z`));
+
+const SubscriptionFieldsSchema = z.object({
+  name: z.string().trim().min(1, { error: "name is required" }).max(100),
+  vendor: z.string().trim().max(100).nullable().optional(),
+  category: z.string().trim().max(50).optional(),
+  // BR-1: integer minor units.
+  amountCents: z
+    .number({ error: "amountCents must be a number" })
+    .int({ error: "amountCents must be an integer" })
+    .nonnegative({ error: "amountCents must not be negative" }),
+  currency: CurrencySchema,
+  billingCycle: BillingCycleSchema,
+  intervalDays: z.number().int().positive().nullable().optional(),
+  startDate: CalendarDateSchema,
+  nextRenewalDate: CalendarDateSchema.optional(),
+  endDate: CalendarDateSchema.nullable().optional(),
+  trialEndDate: CalendarDateSchema.nullable().optional(),
+  autoRenew: z.boolean().optional(),
+  status: SubscriptionStatusSchema.optional(),
+  paymentMethodId: z.string().min(1).nullable().optional(),
+});
+
+// BR-2: a custom cycle needs its length.
+const customNeedsInterval = {
+  check: (v: { billingCycle?: string; intervalDays?: number | null }) =>
+    v.billingCycle !== "custom" || (v.intervalDays ?? null) !== null,
+  options: { error: "intervalDays is required for a custom cycle", path: ["intervalDays"] },
+};
+
+/** US-1: a whole subscription. */
+export const SubscriptionInputSchema = SubscriptionFieldsSchema.refine(
+  customNeedsInterval.check,
+  customNeedsInterval.options,
+);
+export type SubscriptionInput = z.infer<typeof SubscriptionInputSchema>;
+
+/** US-2: any subset of the US-1 fields, validated by the same rules. */
+export const SubscriptionUpdateSchema = SubscriptionFieldsSchema.partial().refine(
+  customNeedsInterval.check,
+  customNeedsInterval.options,
+);
+export type SubscriptionUpdate = z.infer<typeof SubscriptionUpdateSchema>;
