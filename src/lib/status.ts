@@ -24,10 +24,16 @@ export function effectiveStatus(sub: StatusInput, now: Date): SubscriptionStatus
   return isBefore(sub.endDate, utcDayStart(now)) ? "expired" : sub.status;
 }
 
-/** BR-4: whether a subscription may move from `from` to `to`. */
+// BR-4: trial → active | cancelled; active ↔ paused; active → cancelled → expired.
+// `expired` has no entry, so it is terminal.
+const NEXT_STATUSES: Readonly<Partial<Record<SubscriptionStatus, readonly SubscriptionStatus[]>>> = {
+  trial: ["active", "cancelled"],
+  active: ["paused", "cancelled"],
+  paused: ["active"],
+  cancelled: ["expired"],
+};
+
+/** BR-4: whether a subscription may move from `from` to `to`. Staying put is not a transition. */
 export function canTransition(from: SubscriptionStatus, to: SubscriptionStatus): boolean {
-  // Minimal green for AC-9.1; AC-9.2 adds the rejections.
-  void from;
-  void to;
-  return true;
+  return NEXT_STATUSES[from]?.includes(to) ?? false;
 }
