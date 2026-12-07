@@ -33,4 +33,6 @@ export type SubscriptionRecord = Billable & {
   status: SubscriptionStatus;
   autoRenew: boolean;
   endDate: Date | null;
+  nextRenewalDate: Date;
+  trialEndDate: Date | null;
 };

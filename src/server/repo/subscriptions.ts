@@ -38,6 +38,8 @@ function toRecord(row: SubscriptionRow & { fees: FeeRow[] }): SubscriptionRecord
     status: oneOf(SUBSCRIPTION_STATUSES, row.status, "status"),
     autoRenew: row.autoRenew,
     endDate: row.endDate,
+    nextRenewalDate: row.nextRenewalDate,
+    trialEndDate: row.trialEndDate,
     fees: row.fees.map(toFee),
   };
 }

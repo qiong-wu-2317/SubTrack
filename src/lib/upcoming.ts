@@ -1,0 +1,30 @@
+import { isAfter, isBefore } from "date-fns";
+import { utcDayStart } from "@/lib/status";
+import type { SubscriptionRecord } from "@/lib/types";
+
+export type UpcomingItem = {
+  id: string;
+  name: string;
+  date: Date;
+};
+
+/** The UTC day `days` calendar days after `day` (BR-7). Date.UTC rolls over months and years. */
+function addUtcDays(day: Date, days: number): Date {
+  return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + days));
+}
+
+/** US-4: renewals due from today through today + `days`, both ends inclusive, in UTC days. */
+export function listUpcoming(
+  subs: readonly SubscriptionRecord[],
+  input: { now: Date; days: number },
+): UpcomingItem[] {
+  const first = utcDayStart(input.now);
+  const last = addUtcDays(first, input.days);
+  const items: UpcomingItem[] = [];
+  for (const sub of subs) {
+    const date = utcDayStart(sub.nextRenewalDate);
+    if (isBefore(date, first) || isAfter(date, last)) continue;
+    items.push({ id: sub.id, name: sub.name, date });
+  }
+  return items;
+}
