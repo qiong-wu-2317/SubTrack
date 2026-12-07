@@ -1,11 +1,17 @@
 import { compareAsc, isAfter, isBefore } from "date-fns";
+import { perCycleCostCents } from "@/lib/billing";
+import type { Cents } from "@/lib/money";
 import { effectiveStatus, utcDayStart } from "@/lib/status";
 import type { SubscriptionRecord } from "@/lib/types";
 
 export type UpcomingItem = {
   id: string;
   name: string;
+  /** Calendar day at UTC midnight (BR-7). */
   date: Date;
+  /** What this renewal charges, in `currency` (BR-6, BR-9). */
+  amountCents: Cents;
+  currency: string;
 };
 
 /** The UTC day `days` calendar days after `day` (BR-7). Date.UTC rolls over months and years. */
@@ -41,7 +47,13 @@ export function listUpcoming(
     if (!willRenew(sub, input.now)) continue;
     const date = utcDayStart(dueDate(sub));
     if (isBefore(date, first) || isAfter(date, last)) continue;
-    items.push({ id: sub.id, name: sub.name, date });
+    items.push({
+      id: sub.id,
+      name: sub.name,
+      date,
+      amountCents: perCycleCostCents(sub),
+      currency: sub.currency,
+    });
   }
   // Names are not unique, so `id` makes the order total and stable.
   return items.sort(

@@ -46,6 +46,11 @@ function normalize(sub: Billable, period: Period): Cents {
   return cents(roundDiv(perCycleCents(sub) * num, den));
 }
 
+/** What one renewal charges: the cycle amount plus recurring fees (BR-9). */
+export function perCycleCostCents(sub: Billable): Cents {
+  return cents(perCycleCents(sub));
+}
+
 export function monthlyCostCents(sub: Billable): Cents {
   return normalize(sub, "monthly");
 }
