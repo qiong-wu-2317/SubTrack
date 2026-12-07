@@ -54,7 +54,7 @@ Guardrails held: no `.env` access, no push, no merge, no migration, no new depen
 
 ## Screenshots
 
-Add to `docs/claude-setup/skills/add-feature/img/`:
+Add to `docs/hw5/img/`:
 - `run1-01-invoke.png`: the `/add-feature 10` message.
 - `run1-02-criteria.png`: the 4-question criteria prompt.
 - `run1-03-plan.png`: the plan approval prompt.

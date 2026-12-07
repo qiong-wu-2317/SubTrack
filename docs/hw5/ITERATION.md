@@ -1,10 +1,10 @@
 # `/add-feature` skill: v1 → v2
 
-The skill lives in [`.claude/skills/add-feature/`](../../../../.claude/skills/add-feature/).
+The skill lives in [`.claude/skills/add-feature/`](../../.claude/skills/add-feature/).
 v1 is frozen in [`SKILL.v1.md`](SKILL.v1.md). Compare them with:
 
 ```bash
-git diff --no-index docs/claude-setup/skills/add-feature/SKILL.v1.md .claude/skills/add-feature/SKILL.md
+git diff --no-index docs/hw5/SKILL.v1.md .claude/skills/add-feature/SKILL.md
 ```
 
 Each v2 change comes from a specific finding in Run 1 ([`RUN-1.md`](RUN-1.md), issue #10, PR #16).
@@ -39,3 +39,12 @@ Run 2 ([`RUN-2.md`](RUN-2.md)) uses v2 on a second issue. These are the things t
 - Is a flaky or shared-state failure caught at the AC that caused it?
 - Are there fewer permission prompts?
 - Is the disclosure accurate?
+
+## Run 2 result
+
+v2 ran on issue #9 ([`RUN-2.md`](RUN-2.md), PR #18). All 8 changes held: no phase reordering, a `test:`
+commit before every `feat:`, the shared-DB fix planned instead of found late, a complete AC ledger, and
+an accurate disclosure. Five smaller gaps are recorded there as v3 notes (stash `-u`, the current AC's
+own brittle test, splitting allowed/rejected criteria, the issue author vs. who wrote the issue, and
+leftover `.next` types breaking `check` on the next branch).
+They are not applied, since no run has tested them yet.

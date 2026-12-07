@@ -16,7 +16,8 @@ const summary = (currency: string, monthly: number) =>
 
 /** The opening tag of the link to `href`, so attributes can be checked in any order. */
 function linkTag(html: string, href: string): string {
-  return html.match(new RegExp(`<a [^>]*href="${href.replace(/[?]/g, "\\?")}"[^>]*>`))?.[0] ?? "";
+  const escapedHref = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return html.match(new RegExp(`<a [^>]*href="${escapedHref}"[^>]*>`))?.[0] ?? "";
 }
 
 async function renderPage(searchParams: Record<string, string> = {}) {
@@ -78,5 +79,11 @@ describe("dashboard page", () => {
     expect(text).toContain("€19.99");
     expect(text).toContain("$123.66");
     expect(text).not.toContain("No active subscriptions yet.");
+  });
+
+  it("AC-9.10 / US-2: links to the subscription list", async () => {
+    mockedSummary.mockResolvedValue([]);
+    const { html } = await renderPage();
+    expect(html).toContain('href="/subscriptions"');
   });
 });
