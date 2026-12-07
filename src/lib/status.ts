@@ -23,3 +23,11 @@ export function effectiveStatus(sub: StatusInput, now: Date): SubscriptionStatus
   if (sub.autoRenew || sub.endDate === null) return sub.status;
   return isBefore(sub.endDate, utcDayStart(now)) ? "expired" : sub.status;
 }
+
+/** BR-4: whether a subscription may move from `from` to `to`. */
+export function canTransition(from: SubscriptionStatus, to: SubscriptionStatus): boolean {
+  // Minimal green for AC-9.1; AC-9.2 adds the rejections.
+  void from;
+  void to;
+  return true;
+}
