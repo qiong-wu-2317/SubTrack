@@ -1,6 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteSubscription, updateSubscription } from "@/app/subscriptions/actions";
+import {
+  deleteSubscription,
+  saveSubscriptionForm,
+  updateSubscription,
+} from "@/app/subscriptions/actions";
 import * as service from "@/server/services/subscriptions";
 
 // The actions are a validation shell over the service; the service has its own integration test.
@@ -85,6 +89,69 @@ describe("subscription actions", () => {
 
     expect(await deleteSubscription("sub-1")).toEqual({
       error: { code: "INTERNAL", message: "Something went wrong" },
+    });
+  });
+
+  describe("saveSubscriptionForm", () => {
+    function form(fields: Record<string, string>): FormData {
+      const data = new FormData();
+      for (const [key, value] of Object.entries(fields)) data.set(key, value);
+      return data;
+    }
+
+    const filled = {
+      name: "StreamCo",
+      vendor: "",
+      category: "video",
+      amountCents: "1299",
+      currency: "USD",
+      billingCycle: "monthly",
+      intervalDays: "",
+      startDate: "2026-01-01",
+      nextRenewalDate: "2026-04-01",
+      endDate: "",
+      trialEndDate: "2026-02-01",
+    };
+
+    it("AC-9.8 / US-2: maps the edit form onto a partial update", async () => {
+      updateService.mockResolvedValue({ data: { id: "sub-1" } } as Awaited<
+        ReturnType<typeof service.updateSubscription>
+      >);
+
+      const state = await saveSubscriptionForm("sub-1", { status: "idle" }, form(filled));
+
+      expect(state).toEqual({ status: "saved" });
+      expect(updateService.mock.calls[0]?.[1]).toEqual({
+        name: "StreamCo",
+        vendor: null,
+        category: "video",
+        amountCents: 1299,
+        currency: "USD",
+        billingCycle: "monthly",
+        intervalDays: null,
+        startDate: new Date("2026-01-01T00:00:00Z"),
+        nextRenewalDate: new Date("2026-04-01T00:00:00Z"),
+        endDate: null,
+        trialEndDate: new Date("2026-02-01T00:00:00Z"),
+        autoRenew: false,
+      });
+    });
+
+    it("AC-9.8 / BR-1: a decimal amount is rejected, not rounded", async () => {
+      const state = await saveSubscriptionForm(
+        "sub-1",
+        { status: "idle" },
+        form({ ...filled, amountCents: "12.99", autoRenew: "on" }),
+      );
+
+      expect(state).toEqual({
+        status: "error",
+        error: expect.objectContaining({
+          code: "VALIDATION_ERROR",
+          fields: { amountCents: "amountCents must be a number" },
+        }),
+      });
+      expect(updateService).not.toHaveBeenCalled();
     });
   });
 });
