@@ -23,6 +23,12 @@ function willRenew(sub: SubscriptionRecord, now: Date): boolean {
   return status === "active" || status === "trial";
 }
 
+/** A trial is first charged when it ends (BR-8: trials report their cost after the trial). */
+function dueDate(sub: SubscriptionRecord): Date {
+  if (sub.status === "trial" && sub.trialEndDate !== null) return sub.trialEndDate;
+  return sub.nextRenewalDate;
+}
+
 /** US-4: renewals due from today through today + `days`, both ends inclusive, in UTC days. */
 export function listUpcoming(
   subs: readonly SubscriptionRecord[],
@@ -33,7 +39,7 @@ export function listUpcoming(
   const items: UpcomingItem[] = [];
   for (const sub of subs) {
     if (!willRenew(sub, input.now)) continue;
-    const date = utcDayStart(sub.nextRenewalDate);
+    const date = utcDayStart(dueDate(sub));
     if (isBefore(date, first) || isAfter(date, last)) continue;
     items.push({ id: sub.id, name: sub.name, date });
   }
