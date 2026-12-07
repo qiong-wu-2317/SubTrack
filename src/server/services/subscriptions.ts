@@ -9,6 +9,11 @@ import {
 } from "@/server/repo/subscriptions";
 import type { SubscriptionUpdate } from "@/server/schemas";
 
+/** US-2: one subscription for the edit page, or null. */
+export async function getSubscription(id: string): Promise<SubscriptionDetail | null> {
+  return findSubscriptionById(id);
+}
+
 function notFound(id: string) {
   return failure("NOT_FOUND", `Subscription ${id} not found`);
 }

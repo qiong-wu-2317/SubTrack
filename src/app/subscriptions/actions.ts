@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { SubscriptionDetail } from "@/lib/types";
-import { internalFailure, validationFailure, type Result } from "@/server/errors";
+import { type ErrorBody, internalFailure, validationFailure, type Result } from "@/server/errors";
 import { SubscriptionIdSchema, SubscriptionUpdateSchema } from "@/server/schemas";
 import * as service from "@/server/services/subscriptions";
 
@@ -44,4 +44,49 @@ export async function deleteSubscription(id: unknown): Promise<Result<{ id: stri
   } catch (err) {
     return internalFailure(err);
   }
+}
+
+export type SubscriptionFormState =
+  | { status: "idle" }
+  | { status: "saved" }
+  | { status: "error"; error: ErrorBody["error"] };
+
+function text(form: FormData, key: string): string {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** Whole numbers become numbers; anything else stays a string so Zod rejects it (BR-1: no parseFloat). */
+function wholeNumber(raw: string): number | string {
+  return /^\d+$/.test(raw) ? Number(raw) : raw;
+}
+
+/** The edit form posts every field; blank optional fields mean "none". */
+function formToUpdate(form: FormData): Record<string, unknown> {
+  const orNull = (key: string) => text(form, key) || null;
+  const intervalDays = text(form, "intervalDays");
+  return {
+    name: text(form, "name"),
+    vendor: orNull("vendor"),
+    category: text(form, "category"),
+    amountCents: wholeNumber(text(form, "amountCents")),
+    currency: text(form, "currency"),
+    billingCycle: text(form, "billingCycle"),
+    intervalDays: intervalDays === "" ? null : wholeNumber(intervalDays),
+    startDate: text(form, "startDate"),
+    nextRenewalDate: text(form, "nextRenewalDate"),
+    endDate: orNull("endDate"),
+    trialEndDate: orNull("trialEndDate"),
+    autoRenew: form.has("autoRenew"),
+  };
+}
+
+/** US-2: `useActionState` adapter for the edit form. */
+export async function saveSubscriptionForm(
+  id: string,
+  _previous: SubscriptionFormState,
+  form: FormData,
+): Promise<SubscriptionFormState> {
+  const result = await updateSubscription(id, formToUpdate(form));
+  return "data" in result ? { status: "saved" } : { status: "error", error: result.error };
 }
