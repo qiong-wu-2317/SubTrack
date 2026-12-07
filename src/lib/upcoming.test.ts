@@ -15,6 +15,7 @@ function sub(overrides: {
   status?: SubscriptionStatus;
   autoRenew?: boolean;
   endDate?: Date | null;
+  trialEndDate?: Date | null;
 }): SubscriptionRecord {
   seq += 1;
   return {
@@ -29,7 +30,7 @@ function sub(overrides: {
     autoRenew: overrides.autoRenew ?? true,
     endDate: overrides.endDate ?? null,
     nextRenewalDate: overrides.nextRenewalDate,
-    trialEndDate: null,
+    trialEndDate: overrides.trialEndDate ?? null,
     fees: [],
   };
 }
@@ -83,5 +84,29 @@ describe("listUpcoming", () => {
       }),
     ];
     expect(names(listUpcoming(subs, { now: NOW, days: 30 }))).toEqual(["active", "trial"]);
+  });
+
+  it("AC-10.4 / BR-8: a trial is listed on its trial end, else on its next renewal", () => {
+    const subs = [
+      // The first charge comes when the trial ends, even if nextRenewalDate says otherwise.
+      sub({
+        name: "ends in window",
+        status: "trial",
+        trialEndDate: DAY("2026-03-17"),
+        nextRenewalDate: DAY("2026-05-01"),
+      }),
+      sub({
+        name: "ends after window",
+        status: "trial",
+        trialEndDate: DAY("2026-04-30"),
+        nextRenewalDate: DAY("2026-03-16"),
+      }),
+      sub({ name: "no trial end", status: "trial", nextRenewalDate: DAY("2026-03-19") }),
+    ];
+    const items = listUpcoming(subs, { now: NOW, days: 7 });
+    expect(items.map((i) => [i.name, i.date])).toEqual([
+      ["ends in window", DAY("2026-03-17")],
+      ["no trial end", DAY("2026-03-19")],
+    ]);
   });
 });
