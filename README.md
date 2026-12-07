@@ -12,6 +12,7 @@ Built with Claude Code using an **Explore → Plan → Implement → Commit** wo
 | 2. Feature code with TDD git history (red → green → refactor) | [US-3 spend dashboard](#1-feature-us-3-spend-dashboard) · tags `us3-explore` → `us3-refactor` |
 | 3. Annotated Claude Code session log | [`docs/claude-setup/SESSION_LOG.md`](docs/claude-setup/SESSION_LOG.md) |
 | 4. Reflection document | [`docs/claude-setup/REFLECTION.md`](docs/claude-setup/REFLECTION.md) |
+| 5. Custom skill `/add-feature` (v1 → v2) | [`.claude/skills/add-feature/`](.claude/skills/add-feature/) · [iteration log](docs/claude-setup/skills/add-feature/ITERATION.md) · runs [1](docs/claude-setup/skills/add-feature/RUN-1.md), [2](docs/claude-setup/skills/add-feature/RUN-2.md) |
 
 ---
 
@@ -121,6 +122,25 @@ Bash rules match command prefixes, so they're a guardrail, not a security bounda
 (see [Limits](docs/claude-setup/PERMISSIONS.md#limits)).
 
 ---
+
+## 5. Custom skill: `/add-feature <issue>`
+
+[`.claude/skills/add-feature/SKILL.md`](.claude/skills/add-feature/SKILL.md) turns the workflow used for
+US-3 into a slash command. It carries one GitHub issue to a pull request:
+read the issue → explore (read-only) → acceptance criteria (asks about open decisions) → plan, wait for
+approval → strict TDD per criterion (`test:` commit, then `feat:`, optional `refactor:`) → `check`,
+`test:coverage`, `build` → docs → you push → PR with an AC → commit table and an AI disclosure.
+Only the user can start it (`disable-model-invocation`). It never pushes, merges or touches `.env`.
+
+| | Task | Result | Record |
+|---|---|---|---|
+| v1 | Issue #10, US-4 upcoming renewals | PR #16, 8 criteria, 120 tests | [RUN-1](docs/claude-setup/skills/add-feature/RUN-1.md) · [log](docs/claude-setup/skills/add-feature/run-1-transcript.md) |
+| v2 | Issue #9, US-2 edit / pause / cancel / delete | PR #18, 10 criteria, 141 tests | [RUN-2](docs/claude-setup/skills/add-feature/RUN-2.md) · [log](docs/claude-setup/skills/add-feature/run-2-transcript.md) |
+
+Run 1 found 7 problems with v1 (criteria needed exploring first, one red commit skipped, a flaky
+shared test DB found only at the end, a wrong AI disclosure, …). v2 fixes each one; Run 2 showed none
+of them. The [iteration log](docs/claude-setup/skills/add-feature/ITERATION.md) maps every change to its
+finding. v1 is kept in [`SKILL.v1.md`](docs/claude-setup/skills/add-feature/SKILL.v1.md).
 
 ## Getting started
 

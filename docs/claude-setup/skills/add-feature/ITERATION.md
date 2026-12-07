@@ -39,3 +39,12 @@ Run 2 ([`RUN-2.md`](RUN-2.md)) uses v2 on a second issue. These are the things t
 - Is a flaky or shared-state failure caught at the AC that caused it?
 - Are there fewer permission prompts?
 - Is the disclosure accurate?
+
+## Run 2 result
+
+v2 ran on issue #9 ([`RUN-2.md`](RUN-2.md), PR #18). All 8 changes held: no phase reordering, a `test:`
+commit before every `feat:`, the shared-DB fix planned instead of found late, a complete AC ledger, and
+an accurate disclosure. Five smaller gaps are recorded there as v3 notes (stash `-u`, the current AC's
+own brittle test, splitting allowed/rejected criteria, the issue author vs. who wrote the issue, and
+leftover `.next` types breaking `check` on the next branch).
+They are not applied, since no run has tested them yet.
