@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Skill version | v2 ([`SKILL.md`](../../../../.claude/skills/add-feature/SKILL.md), merged in PR #17) |
+| Skill version | v2 ([`SKILL.md`](../../.claude/skills/add-feature/SKILL.md), merged in PR #17) |
 | Task | Issue #9, **US-2 edit, pause, cancel or delete a subscription (BR-4)** |
 | Session | Claude Code desktop, model `claude-opus-5-5`, permission mode `auto` |
 | Outcome | PR [#18](https://github.com/qiong-wu-2317/SubTrack/pull/18): 24 commits, 10 criteria, 141 tests, `src/lib` 100% lines, build passes |
@@ -74,7 +74,7 @@ Comparison with Run 1:
 
 ## Screenshots
 
-Add to `docs/claude-setup/skills/add-feature/img/`:
+Add to `docs/hw5/img/`:
 - `run2-01-invoke.png`: the `/add-feature 9` message.
 - `run2-02-criteria.png`: the 4 Phase 3 questions.
 - `run2-03-plan.png`: the plan table with the supporting-change column.

@@ -1,10 +1,10 @@
 # `/add-feature` skill: v1 → v2
 
-The skill lives in [`.claude/skills/add-feature/`](../../../../.claude/skills/add-feature/).
+The skill lives in [`.claude/skills/add-feature/`](../../.claude/skills/add-feature/).
 v1 is frozen in [`SKILL.v1.md`](SKILL.v1.md). Compare them with:
 
 ```bash
-git diff --no-index docs/claude-setup/skills/add-feature/SKILL.v1.md .claude/skills/add-feature/SKILL.md
+git diff --no-index docs/hw5/SKILL.v1.md .claude/skills/add-feature/SKILL.md
 ```
 
 Each v2 change comes from a specific finding in Run 1 ([`RUN-1.md`](RUN-1.md), issue #10, PR #16).
